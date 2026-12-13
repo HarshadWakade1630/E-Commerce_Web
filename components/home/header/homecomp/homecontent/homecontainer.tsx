@@ -20,14 +20,14 @@ export default function HomeContainer() {
           </h1>
         </div>
         <div className="header-containerp w-full font-bold flex flex-col justify-center items-center text-center gap-1.5 sm:gap-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-          <p className="header-containerpall tracking-[0.5px] sm:tracking-[1px] text-center text-sm sm:text-lg md:text-2xl leading-snug sm:leading-[28px] w-full font-2">
+          <p className="header-containerpall tracking-[0.5px] sm:tracking-[1px] text-center text-sm sm:text-lg md:text-2xl leading-snug sm:leading-[27px] w-full font-2">
             #Most trustable food website in India
           </p>
-          <p className="header-containerpall tracking-[0.5px] sm:tracking-[1px] text-center text-sm sm:text-lg md:text-2xl leading-snug sm:leading-[28px] w-full font-2">
+          <p className="header-containerpall tracking-[0.5px] sm:tracking-[1px] text-center text-sm sm:text-lg md:text-2xl leading-snug sm:leading-[27px] w-full font-2">
             The New Industry Of Food factory
           </p>
-          <p className="header-containerpall tracking-[0.5px] sm:tracking-[1px] text-center text-sm sm:text-lg md:text-2xl leading-snug sm:leading-[28px] w-full font-2 header-containerplast text-[#f0d04b]">
-            Saves time &amp; easy to use anytime anywhere
+          <p className="header-containerpall tracking-[0.5px] sm:tracking-[1px] text-center text-sm sm:text-lg md:text-2xl leading-snug sm:leading-[27px] w-full font-2 header-containerplast text-[#f0d04b]">
+            Saves time &amp; easy handling understanding
           </p>
         </div>
         <div
