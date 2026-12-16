@@ -1,19 +1,23 @@
 export default function HomeHeaderVid() {
+    const videoSrc =
+        "https://res.cloudinary.com/dnqbr6fyr/video/upload/v1797185256/2627bbed9d6c068e50d2aadcca11ddbb1743095810_y1y0qk.mp4";
+    const posterSrc =
+        "https://res.cloudinary.com/dnqbr6fyr/video/upload/so_0,f_jpg,q_auto/v1797185256/2627bbed9d6c068e50d2aadcca11ddbb1743095810_y1y0qk.jpg";
+
     return (
-        <div className="inset-0 absolute -z-10 overflow-hidden">
+        <div className="inset-0 absolute -z-10 overflow-hidden bg-neutral-950">
             <video
                 autoPlay
                 loop
                 muted
                 playsInline
+                preload="auto"
+                poster={posterSrc}
                 disablePictureInPicture
                 controlsList="nodownload"
-                className="w-full h-screen block pointer-events-none object-cover"
+                className="w-full h-full block pointer-events-none object-cover bg-neutral-950"
             >
-                <source
-                    src="https://res.cloudinary.com/dnqbr6fyr/video/upload/v1797185256/2627bbed9d6c068e50d2aadcca11ddbb1743095810_y1y0qk.mp4"
-                    type="video/mp4"
-                />
+                <source src={videoSrc} type="video/mp4" />
             </video>
 
             {/* Subtle dark shade */}
@@ -21,7 +25,3 @@ export default function HomeHeaderVid() {
         </div>
     );
 }
-
-
-//bg-video absolute w-[100%] h-screen block pointer-events-none object-cover
-// absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover
