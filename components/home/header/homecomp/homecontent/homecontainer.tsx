@@ -15,7 +15,7 @@ export default function HomeContainer() {
     <>
       <div className="header-container w-full max-w-[94vw] sm:max-w-xl md:max-w-3xl lg:max-w-4xl mx-auto px-3 sm:px-6 justify-center items-center text-center flex flex-col gap-2.5 sm:gap-3 lg:gap-3.5 text-white mb-[4%] sm:mb-[2%] -translate-y-12 sm:-translate-y-8 lg:translate-y-0">
         <div className="header-logo w-full text-[#f3fcfe] cursor-default select-none">
-          <h1 className="text-center leading-[0.92] tracking-[-0.03em] text-[clamp(3.75rem,16vw,9.5rem)] lg:text-[11rem] font-black font-1 drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)]">
+          <h1 className="text-center leading-[0.92] tracking-[-0.03em] text-[clamp(4.5rem,20vw,10rem)] lg:text-[11rem] font-black font-1 drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)]">
             Batataa
           </h1>
         </div>
