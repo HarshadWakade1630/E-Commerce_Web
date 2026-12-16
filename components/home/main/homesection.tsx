@@ -23,25 +23,25 @@ export const HomeSections: React.FC = () => {
     <div className="w-full bg-white text-slate-900" id="homesec">
       {/* 1. EDITORIAL IMPACT + TWO ACTION BUTTONS */}
       <section className="relative w-full bg-gradient-to-b from-yellow-50/60 via-amber-50/20 to-white py-14 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-16 overflow-hidden border-t border-yellow-100">
-        <div className="max-w-7xl mx-auto text-center space-y-5 sm:space-y-7">
-          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-amber-600/90">
+        <div className="max-w-7xl mx-auto text-center space-y-5 sm:space-y-6 lg:space-y-7">
+          <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em] text-amber-600/90">
             Better Food For More People
           </p>
 
-          <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto leading-[1.12] sm:leading-[1.08] px-1">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5rem] font-extrabold tracking-tight text-slate-900 max-w-4xl lg:max-w-5xl mx-auto leading-[1.08] sm:leading-[1.06] px-1">
             Connecting every{' '}
             <span className="text-amber-400">craving</span> with the city’s best kitchens.
           </h2>
 
-          <p className="text-sm sm:text-lg lg:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal px-2">
+          <p className="text-xs sm:text-base lg:text-lg text-slate-600 max-w-md sm:max-w-xl lg:max-w-2xl mx-auto leading-relaxed font-normal px-2">
             For over a decade, we have built the technology backbone powering neighborhood restaurants, delivery partners, and millions of daily meals.
           </p>
 
-          {/* Two Responsive Link Buttons: Food & Restaurant */}
-          <div className="flex flex-col xs:flex-row sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2 max-w-xs sm:max-w-none mx-auto">
+          {/* Two Responsive Link Buttons: Compact on Mobile & Tablet, Standard on Desktop */}
+          <div className="flex flex-row flex-wrap items-center justify-center gap-2 lg:gap-3 pt-1 sm:pt-2">
             <Link
               href="/food"
-              className="w-full sm:w-auto px-6 py-2.5 rounded-lg text-sm font-semibold bg-yellow-300 text-slate-900 hover:bg-yellow-400 transition-colors flex items-center justify-center gap-2 shadow-2xs"
+              className="px-3.5 py-1.5 lg:px-6 lg:py-2.5 rounded-md lg:rounded-lg text-[11px] sm:text-xs lg:text-sm font-semibold bg-yellow-300 text-slate-900 hover:bg-yellow-400 transition-colors inline-flex items-center justify-center gap-1.5 lg:gap-2 shadow-2xs whitespace-nowrap"
             >
               <span>Food</span>
               <span aria-hidden="true">&rarr;</span>
@@ -49,7 +49,7 @@ export const HomeSections: React.FC = () => {
 
             <Link
               href="/restaurant"
-              className="w-full sm:w-auto px-6 py-2.5 rounded-lg text-sm font-semibold bg-yellow-50/70 text-amber-800 border border-yellow-300/80 hover:bg-yellow-100/70 transition-colors flex items-center justify-center gap-2"
+              className="px-3.5 py-1.5 lg:px-6 lg:py-2.5 rounded-md lg:rounded-lg text-[11px] sm:text-xs lg:text-sm font-semibold bg-yellow-50/70 text-amber-800 border border-yellow-300/80 hover:bg-yellow-100/70 transition-colors inline-flex items-center justify-center gap-1.5 lg:gap-2 whitespace-nowrap"
             >
               <span>Restaurant</span>
               <span aria-hidden="true">&rarr;</span>
