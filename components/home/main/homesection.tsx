@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 
 const CITIES = [
@@ -19,6 +19,8 @@ const CITIES = [
 ];
 
 export const HomeSections: React.FC = () => {
+  const [showAllCities, setShowAllCities] = useState(false);
+
   return (
     <div className="w-full bg-white text-slate-900" id="homesec">
       {/* 1. EDITORIAL IMPACT + TWO ACTION BUTTONS */}
@@ -70,21 +72,47 @@ export const HomeSections: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
-            {CITIES.map((city) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5 lg:gap-3.5">
+            {CITIES.map((city, index) => (
               <Link
                 key={city}
                 href={`/restaurant?city=${encodeURIComponent(city.toLowerCase())}`}
-                className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl bg-white border border-yellow-200/60 hover:border-yellow-400 hover:bg-yellow-50/40 hover:shadow-xs transition-all group"
+                className={`${
+                  !showAllCities && index >= 4 ? 'hidden lg:flex' : 'flex'
+                } items-center justify-between gap-2 px-3 py-2 lg:px-5 lg:py-4 rounded-lg lg:rounded-xl bg-white border border-yellow-200/60 hover:border-yellow-400 hover:bg-yellow-50/40 hover:shadow-xs transition-all group`}
               >
-                <span className="text-sm font-medium text-slate-800 group-hover:text-amber-700 truncate">
+                <span className="text-xs lg:text-sm font-medium text-slate-800 group-hover:text-amber-700 truncate">
                   {city}
                 </span>
-                <span className="text-slate-400 group-hover:text-amber-500 text-sm shrink-0">
+                <span className="text-slate-400 group-hover:text-amber-500 text-xs lg:text-sm shrink-0">
                   &rsaquo;
                 </span>
               </Link>
             ))}
+
+            {/* Small circle 3-dot expand / plain text "Show less" below desktop */}
+            {!showAllCities ? (
+              <div className="lg:hidden flex items-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllCities(true)}
+                  aria-label="Show more cities"
+                  className="w-7 h-7 rounded-full border border-yellow-300/80 bg-white flex items-center justify-center text-amber-800 text-xs leading-none cursor-pointer"
+                >
+                  &bull;&bull;&bull;
+                </button>
+              </div>
+            ) : (
+              <div className="lg:hidden flex items-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllCities(false)}
+                  className="text-xs font-medium text-amber-800 cursor-pointer"
+                >
+                  Show less
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
