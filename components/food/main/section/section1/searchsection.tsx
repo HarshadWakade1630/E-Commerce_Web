@@ -19,7 +19,7 @@ interface SearchSectionProps {
   foods?: Food[];
 }
 
-const QUICK_SEARCH_TAGS = ["Pizza", "Biryani", "Burger", "Paneer", "Sandwich"];
+const QUICK_SEARCH_TAGS = ["pizza", "biryani", "burger", "paneer", "sandwich"];
 
 export default function SearchSection({ foods = [] }: SearchSectionProps) {
   const [query, setQuery] = useState("");
