@@ -105,19 +105,75 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
   );
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col bg-white">
+    <div className="food-modal-backdrop fixed inset-0 z-[9999] flex flex-col bg-white">
+      <style jsx>{`
+        @keyframes foodBackdropIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+
+        @keyframes foodSheetIn {
+          from {
+            opacity: 0;
+            transform: translateY(28px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes foodStaggerIn {
+          from {
+            opacity: 0;
+            transform: translateY(14px) scale(0.985);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        .food-modal-backdrop {
+          animation: foodBackdropIn 0.22s ease-out both;
+        }
+
+        .food-modal-sheet {
+          animation: foodSheetIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .food-motion-item {
+          animation: foodStaggerIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .food-modal-backdrop,
+          .food-modal-sheet,
+          .food-motion-item {
+            animation: none !important;
+          }
+        }
+      `}</style>
+
       <div
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         style={{
-          transform: `translateY(${dragY}px)`,
+          transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
           transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0, 0, 0.2, 1)',
         }}
-        className="flex h-dvh w-full flex-col overflow-hidden bg-white"
+        className="food-modal-sheet flex h-dvh w-full flex-col overflow-hidden bg-white"
       >
         {/* Top Bar */}
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 bg-white px-4 py-2.5 sm:px-6 sm:py-3">
+        <div
+          style={{ animationDelay: '40ms' }}
+          className="food-motion-item flex shrink-0 items-center justify-between border-b border-gray-100 bg-white px-4 py-2.5 sm:px-6 sm:py-3"
+        >
           <div className="flex items-center gap-2.5">
             <button
               onClick={onClose}
@@ -146,7 +202,10 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 sm:px-6 sm:py-4 lg:overflow-hidden">
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 lg:h-full lg:grid-cols-12 lg:items-center lg:gap-8">
             {/* Image Column */}
-            <div className="relative h-56 w-full shrink-0 overflow-hidden rounded bg-zinc-950 sm:h-72 lg:col-span-7 lg:h-[min(540px,calc(100dvh-11rem))]">
+            <div
+              style={{ animationDelay: '90ms' }}
+              className="food-motion-item relative h-56 w-full shrink-0 overflow-hidden rounded bg-zinc-950 sm:h-72 lg:col-span-7 lg:h-[min(540px,calc(100dvh-11rem))]"
+            >
               <Image
                 src={item.image}
                 alt={item.name}
@@ -160,7 +219,10 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
             {/* Details Column */}
             <div className="flex flex-col gap-5 lg:col-span-5 lg:overflow-hidden">
               <div className="space-y-3">
-                <div>
+                <div
+                  style={{ animationDelay: '150ms' }}
+                  className="food-motion-item"
+                >
                   <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
                     {item.category}
                   </p>
@@ -169,11 +231,17 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
                   </h2>
                 </div>
 
-                <p className="text-2xl font-bold text-gray-900">
+                <p
+                  style={{ animationDelay: '200ms' }}
+                  className="food-motion-item text-2xl font-bold text-gray-900"
+                >
                   ${item.price.toFixed(2)}
                 </p>
 
-                <div className="space-y-1 border-t border-gray-100 pt-3">
+                <div
+                  style={{ animationDelay: '250ms' }}
+                  className="food-motion-item space-y-1 border-t border-gray-100 pt-3"
+                >
                   <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
                     Description
                   </label>
@@ -183,7 +251,10 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-100 bg-gray-50 p-3.5 text-xs text-gray-500">
+              <div
+                style={{ animationDelay: '300ms' }}
+                className="food-motion-item rounded-2xl border border-gray-100 bg-gray-50 p-3.5 text-xs text-gray-500"
+              >
                 <p className="font-semibold text-gray-800">Prepared fresh to order</p>
                 <p className="mt-0.5">
                   Swipe down on mobile or press ✕ to return to the Batataa menu.
@@ -194,7 +265,10 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
         </div>
 
         {/* Footer (normal flex child, qty + total on the right) */}
-        <div className="shrink-0 border-t border-gray-100 bg-white px-4 py-3 sm:px-6 sm:py-3.5">
+        <div
+          style={{ animationDelay: '220ms' }}
+          className="food-motion-item shrink-0 border-t border-gray-100 bg-white px-4 py-3 sm:px-6 sm:py-3.5"
+        >
           <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-5">
             <div className="flex items-center justify-between sm:justify-end sm:gap-4">
               <div className="flex items-center rounded-xl border border-gray-200 bg-gray-50">
