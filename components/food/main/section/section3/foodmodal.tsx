@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
+import { Heart } from 'lucide-react';
 
 export interface FoodItem {
   id: number;
@@ -22,21 +23,20 @@ interface FoodModalProps {
 
 export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
   const [quantity, setQuantity] = useState(1);
+  const [isWishlisted, setIsWishlisted] = useState(false);
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
 
   const touchStartRef = useRef<number>(0);
-  const contentRef = useRef<HTMLDivElement>(null);
 
-  // Reset drag state during render when modal opens/closes
   if (isOpen !== prevIsOpen) {
     setPrevIsOpen(isOpen);
     setDragY(0);
     setIsDragging(false);
+    setQuantity(1);
   }
 
-  // Pure DOM effect - no internal state setting inside useEffect
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -60,10 +60,7 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
 
   const totalPrice = (item.price * quantity).toFixed(2);
 
-  // --- Touch Drag Logic for Mobile/Tablet ---
   const handleTouchStart = (e: React.TouchEvent) => {
-    // Only initiate drag-down if inner scroll container is at top
-    if (contentRef.current && contentRef.current.scrollTop > 0) return;
     touchStartRef.current = e.touches[0].clientY;
     setIsDragging(true);
     setDragY(0);
@@ -83,23 +80,32 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
     if (!isDragging) return;
     setIsDragging(false);
 
-    // If dragged down more than 100px, close modal
     if (dragY > 100) {
       onClose();
     }
     setDragY(0);
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4">
-      {/* Darkened Blur Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity touch-none"
-        onClick={onClose}
-        onTouchMove={(e) => e.preventDefault()}
+  const wishlistButton = (
+    <button
+      type="button"
+      onClick={() => setIsWishlisted((prev) => !prev)}
+      aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+      aria-pressed={isWishlisted}
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white transition hover:bg-gray-50 active:scale-90 cursor-pointer"
+    >
+      <Heart
+        className={`h-5 w-5 transition-colors ${
+          isWishlisted
+            ? 'fill-red-600 text-red-600'
+            : 'text-gray-600 hover:text-gray-900'
+        }`}
       />
+    </button>
+  );
 
-      {/* Floating Card Modal Panel */}
+  return (
+    <div className="fixed inset-0 z-[9999] flex flex-col bg-white">
       <div
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -108,101 +114,131 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
           transform: `translateY(${dragY}px)`,
           transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0, 0, 0.2, 1)',
         }}
-        className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded bg-white shadow-2xl transition-all sm:max-h-[85vh] sm:rounded"
+        className="flex h-dvh w-full flex-col overflow-hidden bg-white"
       >
-        {/* Mobile/Tablet Swipe Down Handle Indicator */}
-        <div className="flex w-full justify-center pt-2.5 pb-1 sm:hidden">
-          <div className="h-1.5 w-12 rounded-full bg-gray-300" />
-        </div>
-
-        {/* Top Floating Close Button */}
-        <button
-          onClick={onClose}
-          type="button"
-          aria-label="Close modal"
-          className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-gray-700 shadow-md backdrop-blur-md transition hover:bg-white hover:text-black sm:right-4 sm:top-4"
-        >
-          ✕
-        </button>
-
-        {/* Scrollable Body Content */}
-        <div
-          ref={contentRef}
-          className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {/* Food Image */}
-          <div className="relative h-44 w-full overflow-hidden rounded-xl sm:h-56">
-            <Image
-              src={item.image}
-              alt={item.name}
-              fill
-              className="object-cover"
-              sizes="(max-width: 640px) 100vw, 500px"
-              priority
-            />
+        {/* Top Bar */}
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 bg-white px-4 py-2.5 sm:px-6 sm:py-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={onClose}
+              type="button"
+              aria-label="Close modal"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 transition hover:bg-gray-100 hover:text-black active:scale-95 cursor-pointer"
+            >
+              ✕
+            </button>
+            <div className="hidden text-xs font-medium text-gray-400 sm:flex sm:items-center sm:gap-2">
+              <span>{item.section}</span>
+              <span>/</span>
+              <span className="text-gray-600">{item.subsection}</span>
+            </div>
           </div>
 
-          {/* Item Details */}
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-lg font-bold text-gray-900 sm:text-xl">
-                {item.name}
-              </h2>
-              <span className="shrink-0 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-600">
-                {item.category}
-              </span>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                Description
-              </label>
-              <p className="text-xs leading-relaxed text-gray-600 sm:text-sm">
-                {item.description}
-              </p>
-            </div>
+          <div className="flex items-center gap-2.5">
+            {wishlistButton}
+            <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
+              {item.category}
+            </span>
           </div>
         </div>
 
-        {/* Sticky Footer */}
-        <div className="sticky bottom-0 border-t border-gray-100 bg-white p-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center justify-between sm:justify-start sm:gap-4">
-              <div className="flex items-center rounded-lg border border-gray-200 bg-gray-50">
+        {/* Body (scrolls on mobile/short screens, stays locked on desktop) */}
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 sm:px-6 sm:py-4 lg:overflow-hidden">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 lg:h-full lg:grid-cols-12 lg:items-center lg:gap-8">
+            {/* Image Column */}
+            <div className="relative h-56 w-full shrink-0 overflow-hidden rounded bg-zinc-950 sm:h-72 lg:col-span-7 lg:h-[min(540px,calc(100dvh-11rem))]">
+              <Image
+                src={item.image}
+                alt={item.name}
+                fill
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                priority
+              />
+            </div>
+
+            {/* Details Column */}
+            <div className="flex flex-col gap-5 lg:col-span-5 lg:overflow-hidden">
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                    {item.category}
+                  </p>
+                  <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+                    {item.name}
+                  </h2>
+                </div>
+
+                <p className="text-2xl font-bold text-gray-900">
+                  ${item.price.toFixed(2)}
+                </p>
+
+                <div className="space-y-1 border-t border-gray-100 pt-3">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                    Description
+                  </label>
+                  <p className="text-sm leading-relaxed text-gray-600 sm:text-base">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-gray-100 bg-gray-50 p-3.5 text-xs text-gray-500">
+                <p className="font-semibold text-gray-800">Prepared fresh to order</p>
+                <p className="mt-0.5">
+                  Swipe down on mobile or press ✕ to return to the Batataa menu.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer (normal flex child, qty + total on the right) */}
+        <div className="shrink-0 border-t border-gray-100 bg-white px-4 py-3 sm:px-6 sm:py-3.5">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-5">
+            <div className="flex items-center justify-between sm:justify-end sm:gap-4">
+              <div className="flex items-center rounded-xl border border-gray-200 bg-gray-50">
                 <button
                   type="button"
                   onClick={() => handleQtyChange(-1)}
-                  className="flex h-9 w-9 items-center justify-center text-base font-bold text-gray-600 hover:bg-gray-200 active:bg-gray-300"
+                  aria-label="Decrease quantity"
+                  className="flex h-10 w-10 items-center justify-center text-base font-bold text-gray-600 hover:bg-gray-200 active:bg-gray-300 cursor-pointer"
                 >
                   −
                 </button>
-                <span className="w-8 text-center text-sm font-semibold text-gray-900">
+                <span className="w-9 text-center text-sm font-semibold text-gray-900">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleQtyChange(1)}
-                  className="flex h-9 w-9 items-center justify-center text-base font-bold text-gray-600 hover:bg-gray-200 active:bg-gray-300"
+                  aria-label="Increase quantity"
+                  className="flex h-10 w-10 items-center justify-center text-base font-bold text-gray-600 hover:bg-gray-200 active:bg-gray-300 cursor-pointer"
                 >
                   +
                 </button>
               </div>
 
-              <span className="text-xl font-bold text-gray-900 sm:text-2xl">
-                ${totalPrice}
-              </span>
+              <div className="text-right">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                  Total
+                </p>
+                <span className="text-xl font-bold text-gray-900 sm:text-2xl">
+                  ${totalPrice}
+                </span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2">
+            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
               <button
                 type="button"
-                className="w-full rounded-xl bg-gray-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-gray-800 active:scale-95 sm:w-auto sm:text-sm"
+                className="w-full rounded-xl bg-gray-900 px-5 py-3 text-xs font-semibold text-white transition hover:bg-gray-800 active:scale-95 cursor-pointer sm:w-auto sm:text-sm"
               >
                 Buy Now
               </button>
               <button
                 type="button"
-                className="w-full rounded-xl bg-red-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-red-700 active:scale-95 sm:w-auto sm:text-sm"
+                className="w-full rounded-xl bg-red-600 px-5 py-3 text-xs font-semibold text-white transition hover:bg-red-700 active:scale-95 cursor-pointer sm:w-auto sm:text-sm"
               >
                 Add to Cart
               </button>
