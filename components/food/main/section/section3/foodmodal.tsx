@@ -92,7 +92,7 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
       onClick={() => setIsWishlisted((prev) => !prev)}
       aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
       aria-pressed={isWishlisted}
-      className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white transition hover:bg-gray-50 active:scale-90 cursor-pointer"
+      className="flex h-9 w-9 items-center justify-center active:scale-90 cursor-pointer"
     >
       <Heart
         className={`h-5 w-5 transition-colors ${
