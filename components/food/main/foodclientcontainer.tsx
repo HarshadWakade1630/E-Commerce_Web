@@ -106,7 +106,7 @@ export default function FoodClientContainer({
                               disabled={isLoading}
                               title="Load more items"
                               aria-label="Load more items"
-                              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 disabled:opacity-50"
+                              className="flex h-8 w-8 items-center justify-center rounded text-gray-600 disabled:opacity-50"
                             >
                               <svg
                                 className={`h-4 w-4 fill-current ${
