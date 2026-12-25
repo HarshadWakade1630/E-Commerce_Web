@@ -1,48 +1,49 @@
-'use client'
+"use client";
 
-import Login from "@/components/account/login"
-import Register from "@/components/account/register";
-import { useEffect, useState } from 'react'
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import axios from "axios";
+import Login from "@/components/account/login";
+import Register from "@/components/account/register";
 import { useAuth } from "@/context/AuthContext";
 import Profile from "../profile/page";
 
-
 export default function Account() {
+  const [activeForm, setActiveForm] = useState<string>("login");
+  const { user } = useAuth();
+  const router = useRouter();
 
-    const [activeForm, setActiveForm] = useState("login");
-    const {user} = useAuth();
-    const router = useRouter();
+  if (user) {
+    return <Profile />;
+  }
 
-    // useEffect(() => {
-    //     async function checkUser() {
-    //         try {
-    //             await axios.get("/app/api/auth/me")
-    //             router.push("/account")
-    //         } catch { }
-    //     }
-    //     checkUser()
-    // }, [router])
-    // console.log(user);
-    
+  function handleClose() {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
+    }
+  }
 
-    return (
-        <>
+  return (
+    <div className="relative flex min-h-screen w-full items-center justify-center bg-transparent">
+      <button
+        type="button"
+        onClick={handleClose}
+        aria-label="Close"
+        className="absolute top-2 left-2 sm:top-5 sm:left-5 z-20 rounded-full p-1.5 transition active:scale-50 cursor-pointer"
+      >
+        <Image
+          src="/img/close.png"
+          width={24}
+          height={24}
+          alt="Close"
+          className="h-6 w-6 invert cursor-pointer"
+        />
+      </button>
 
-            {user ? (<Profile />) : 
-                <div>
-                    <Image src="https://res.cloudinary.com/dnqbr6fyr/image/upload/v1785433750/close_ae5nji.png" height={5} width={5} alt="closepng" className="invert h-6 w-6 cursor-pointer" onClick={() => {
-                        router.back();
-                    }} />
-                    <div className='h-screen w-screen flex justify-between items-center'>
-                        {activeForm === "login" && (<Login setActiveForm={setActiveForm} />)}
-                        {activeForm === "register" && (<Register setActiveForm={setActiveForm} />)}
-                    </div>
-                </div>
-            }
-
-        </>
-    )
+      {activeForm === "login" && <Login setActiveForm={setActiveForm} />}
+      {activeForm === "register" && <Register setActiveForm={setActiveForm} />}
+    </div>
+  );
 }
