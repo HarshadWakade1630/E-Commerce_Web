@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Heart } from 'lucide-react';
 
@@ -24,16 +24,10 @@ interface FoodModalProps {
 export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
-  const [dragY, setDragY] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
-
-  const touchStartRef = useRef<number>(0);
 
   if (isOpen !== prevIsOpen) {
     setPrevIsOpen(isOpen);
-    setDragY(0);
-    setIsDragging(false);
     setQuantity(1);
   }
 
@@ -59,32 +53,6 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
   };
 
   const totalPrice = (item.price * quantity).toFixed(2);
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartRef.current = e.touches[0].clientY;
-    setIsDragging(true);
-    setDragY(0);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging) return;
-    const currentY = e.touches[0].clientY;
-    const deltaY = currentY - touchStartRef.current;
-
-    if (deltaY > 0) {
-      setDragY(deltaY);
-    }
-  };
-
-  const handleTouchEnd = () => {
-    if (!isDragging) return;
-    setIsDragging(false);
-
-    if (dragY > 100) {
-      onClose();
-    }
-    setDragY(0);
-  };
 
   const wishlistButton = (
     <button
@@ -159,16 +127,7 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
         }
       `}</style>
 
-      <div
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        style={{
-          transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
-          transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0, 0, 0.2, 1)',
-        }}
-        className="food-modal-sheet flex h-dvh w-full flex-col overflow-hidden bg-white"
-      >
+      <div className="food-modal-sheet flex h-dvh w-full flex-col overflow-hidden bg-white">
         {/* Top Bar */}
         <div
           style={{ animationDelay: '40ms' }}
@@ -257,7 +216,7 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
               >
                 <p className="font-semibold text-gray-800">Prepared fresh to order</p>
                 <p className="mt-0.5">
-                  Swipe down on mobile or press ✕ to return to the Batataa menu.
+                  Press ✕ to return to the Batataa menu.
                 </p>
               </div>
             </div>
