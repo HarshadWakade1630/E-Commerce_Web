@@ -1,6 +1,5 @@
 
-import { pgTable, varchar, timestamp, text, boolean,serial,integer } from "drizzle-orm/pg-core"
-
+import { pgTable, varchar, timestamp, text, boolean, serial, integer, uniqueIndex } from "drizzle-orm/pg-core"
 
 
 export const usersTable = pgTable("users", {
@@ -41,7 +40,7 @@ export const passwordResets = pgTable("password_resets",
     otpHash: text("otp_hash").notNull(),
     otpExpiresAt: timestamp("otp_expires_at").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
-    verified:boolean("verified").default(false).notNull(),
+    verified: boolean("verified").default(false).notNull(),
   }
 );
 
@@ -50,11 +49,10 @@ export const popularFoodCard = pgTable("popular_food_card",
   {
     id: serial("id").primaryKey(),
     name: text("name").notNull(),
-  price: integer("price").notNull(), 
-  img:text("img").notNull(),
+    price: integer("price").notNull(),
+    img: text("img").notNull(),
   }
 );
-
 
 export const foodcards = pgTable("foodcards", {
   id: serial("id").primaryKey(),
@@ -67,3 +65,21 @@ export const foodcards = pgTable("foodcards", {
   subsection: varchar("subsection", { length: 100 }).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// Append at the bottom of db/schema.ts
+export const wishlists = pgTable(
+  "wishlists",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    foodId: integer("food_id")
+      .notNull()
+      .references(() => foodcards.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("wishlists_user_food_unique").on(table.userId, table.foodId),
+  ]
+);
