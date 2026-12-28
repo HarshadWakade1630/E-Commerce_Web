@@ -3,6 +3,10 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Heart } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import api from '@/lib/axios';
+import { useAuth } from '@/context/AuthContext';
 
 export interface FoodItem {
   id: number;
@@ -23,13 +27,47 @@ interface FoodModalProps {
 
 export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
   const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   if (isOpen !== prevIsOpen) {
     setPrevIsOpen(isOpen);
     setQuantity(1);
   }
+
+  const { data: wishlistItems = [] } = useQuery<FoodItem[]>({
+    queryKey: ['wishlist'],
+    queryFn: async () => {
+      const res = await api.get('/wishlist');
+      return res.data;
+    },
+    enabled: !!user,
+    retry: false,
+  });
+
+  const isWishlisted = item
+    ? wishlistItems.some((w) => w.id === item.id)
+    : false;
+
+  const toggleWishlistMutation = useMutation({
+    mutationFn: async ({ foodId, remove }: { foodId: number; remove: boolean }) => {
+      if (remove) {
+        await api.delete(`/wishlist?foodId=${foodId}`);
+      } else {
+        await api.post('/wishlist', { foodId });
+      }
+      return remove;
+    },
+    onSuccess: (removed) => {
+      queryClient.invalidateQueries({ queryKey: ['wishlist'] });
+      toast.success(removed ? 'Removed from wishlist' : 'Saved to wishlist');
+    },
+    onError: () => {
+      toast.error('Could not update wishlist. Please try again.');
+    },
+  });
 
   useEffect(() => {
     if (isOpen) {
@@ -52,15 +90,24 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
     setQuantity((prev) => Math.max(1, prev + delta));
   };
 
+  const handleWishlistClick = () => {
+    if (!user) {
+      toast.error('Please log in to save items to your wishlist');
+      return;
+    }
+    toggleWishlistMutation.mutate({ foodId: item.id, remove: isWishlisted });
+  };
+
   const totalPrice = (item.price * quantity).toFixed(2);
 
   const wishlistButton = (
     <button
       type="button"
-      onClick={() => setIsWishlisted((prev) => !prev)}
+      onClick={handleWishlistClick}
+      disabled={toggleWishlistMutation.isPending}
       aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
       aria-pressed={isWishlisted}
-      className="flex h-9 w-9 items-center justify-center active:scale-90 cursor-pointer"
+      className="flex h-9 w-9 items-center justify-center active:scale-90 cursor-pointer disabled:opacity-50"
     >
       <Heart
         className={`h-5 w-5 transition-colors ${
