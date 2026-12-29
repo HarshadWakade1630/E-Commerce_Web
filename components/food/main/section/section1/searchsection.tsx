@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import SearchLoading from "@/components/common/searchloading";
 
 interface Food {
   id: number;
@@ -112,8 +111,6 @@ export default function SearchSection({ foods = [] }: SearchSectionProps) {
       id="food-main"
       className="relative mx-auto mt-0.5 sm:mt-1 md:mt-2 w-full max-w-[1920px] rounded-xl bg-white p-5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] sm:rounded-2xl sm:p-7 md:p-[40px]"
     >
-      {isPending && <SearchLoading />}
-
       <h1 className="mb-4 text-xl font-bold tracking-tight text-gray-900 sm:mb-5 sm:text-2xl md:text-[28px]">
         Discover the best food near you
       </h1>
@@ -160,16 +157,9 @@ export default function SearchSection({ foods = [] }: SearchSectionProps) {
             <button
               type="submit"
               disabled={isPending}
-              className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ce1f2c] px-5 text-sm font-semibold text-white transition cursor-pointer hover:bg-[#cc2f3c] disabled:opacity-50 sm:h-12 sm:px-7 md:h-[52px] md:px-9 md:text-[15px]"
+              className="flex h-11 shrink-0 items-center justify-center rounded-xl bg-[#ce1f2c] px-5 text-sm font-semibold text-white transition cursor-pointer hover:bg-[#cc2f3c] disabled:opacity-50 sm:h-12 sm:px-7 md:h-[52px] md:px-9 md:text-[15px]"
             >
-              {isPending ? (
-                <span className="flex items-center gap-2">
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white border-r-white" />
-                  <span>Loading...</span>
-                </span>
-              ) : (
-                "Search"
-              )}
+              {isPending ? "Loading..." : "Search"}
             </button>
           </form>
 
@@ -203,11 +193,10 @@ export default function SearchSection({ foods = [] }: SearchSectionProps) {
                       key={food.id}
                       type="button"
                       onClick={() => handleResultClick(food)}
-                      className={`flex w-full items-center gap-4 border-b border-gray-100 px-4 py-3 text-left transition cursor-pointer ${
-                        index === selectedIndex
-                          ? "bg-[#fef6f6]"
-                          : "hover:bg-gray-50"
-                      }`}
+                      className={`flex w-full items-center gap-4 border-b border-gray-100 px-4 py-3 text-left transition cursor-pointer ${index === selectedIndex
+                        ? "bg-[#fef6f6]"
+                        : "hover:bg-gray-50"
+                        }`}
                     >
                       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-gray-100">
                         <img
