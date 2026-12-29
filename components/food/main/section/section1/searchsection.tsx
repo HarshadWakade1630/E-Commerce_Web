@@ -138,7 +138,7 @@ export default function SearchSection({ foods = [] }: SearchSectionProps) {
                 onKeyDown={handleKeyDown}
                 disabled={isPending}
                 placeholder="Search by name, category, section, price..."
-                className="h-11 w-full rounded-xl border border-[#ddd] pl-4 pr-10 text-sm text-gray-800 outline-none transition-colors placeholder:text-gray-400 focus:border-[#ce1f2c] disabled:opacity-50 sm:h-12 md:h-[52px] md:text-[15px]"
+                className="h-11 w-full rounded border border-[#ddd] pl-4 pr-10 text-sm text-gray-800 outline-none transition-colors placeholder:text-gray-400 focus:border-[#ce1f2c] disabled:opacity-50 sm:h-12 md:h-[52px] md:text-[15px]"
               />
               {query && !isPending && (
                 <button
@@ -157,7 +157,7 @@ export default function SearchSection({ foods = [] }: SearchSectionProps) {
             <button
               type="submit"
               disabled={isPending}
-              className="flex h-11 shrink-0 items-center justify-center rounded-xl bg-[#ce1f2c] px-5 text-sm font-semibold text-white transition cursor-pointer hover:bg-[#cc2f3c] disabled:opacity-50 sm:h-12 sm:px-7 md:h-[52px] md:px-9 md:text-[15px]"
+              className="flex h-11 shrink-0 items-center justify-center rounded bg-[#ce1f2c] px-3 text-sm font-semibold text-white transition cursor-pointer hover:bg-[#cc2f3c] disabled:opacity-50 sm:h-12 sm:px-4 md:h-[52px] md:px-5 md:text-[15px]"
             >
               {isPending ? "Loading..." : "Search"}
             </button>
@@ -214,7 +214,7 @@ export default function SearchSection({ foods = [] }: SearchSectionProps) {
                           {food.category} · {food.subsection} · {food.section}
                         </p>
                         <p className="mt-0.5 text-xs font-semibold text-[#ce1f2c]">
-                          ₹{food.price}
+                          ${food.price}.0
                         </p>
                       </div>
                     </button>

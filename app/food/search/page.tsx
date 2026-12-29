@@ -303,7 +303,7 @@ function SearchResultsContent() {
               const numericPrice = Number(food.price);
               const formattedPrice = Number.isNaN(numericPrice)
                 ? food.price
-                : numericPrice.toFixed(2);
+                : numericPrice.toFixed(1);
 
               return (
                 <article

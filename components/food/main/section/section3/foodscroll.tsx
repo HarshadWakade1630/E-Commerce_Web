@@ -71,7 +71,7 @@ export default function FoodCard({
 
         <div className="mt-2.5 flex items-center justify-between border-t border-gray-100 pt-2">
           <span className="text-base font-bold text-[#ce1f2c]">
-            ${price}
+            ${price}.0
           </span>
 
           <button
