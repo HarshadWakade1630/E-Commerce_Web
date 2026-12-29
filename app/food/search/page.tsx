@@ -4,7 +4,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect, useRef, Suspense } from "react";
 import Image from "next/image";
 import { ArrowLeft, ChevronDown, Search, X, UtensilsCrossed } from "lucide-react";
-import ChaoticOrbit from "@/components/common/loading";
+import SearchLoading from "@/components/common/searchloading";
+import type { FoodItem } from "@/components/food/main/section/section3/foodmodal";
 
 interface Food {
   id: number | string;
@@ -127,6 +128,24 @@ function SearchResultsContent() {
     router.push(queryString ? `/food/search?${queryString}` : "/food/search");
   };
 
+  const handleOpenModal = (food: Food) => {
+    const numericPrice = Number(food.price);
+
+    const currentItem: FoodItem = {
+      id: Number(food.id),
+      name: food.name,
+      description: food.description || "",
+      price: Number.isNaN(numericPrice) ? 0 : numericPrice,
+      image: food.image || "",
+      category: food.category || "",
+      section: food.section || "",
+      subsection: food.subsection || "",
+    };
+
+    sessionStorage.setItem("selectedFood", JSON.stringify(currentItem));
+    router.push("/food/foodmodal");
+  };
+
   const sortLabel =
     sort === "price-asc"
       ? "Price: Low to High"
@@ -207,17 +226,15 @@ function SearchResultsContent() {
               type="button"
               onClick={() => setSortOpen((prev) => !prev)}
               aria-expanded={sortOpen}
-              className={`flex h-10 min-w-[190px] cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white px-4 text-sm font-semibold text-gray-700 shadow-sm transition ${
-                sortOpen
+              className={`flex h-10 min-w-[190px] cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white px-4 text-sm font-semibold text-gray-700 shadow-sm transition ${sortOpen
                   ? "border-[#ce1f2c] ring-2 ring-[#ce1f2c]/15"
                   : "border-gray-200 hover:border-gray-300"
-              }`}
+                }`}
             >
               <span>{sortLabel}</span>
               <ChevronDown
-                className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${
-                  sortOpen ? "rotate-180 text-[#ce1f2c]" : ""
-                }`}
+                className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${sortOpen ? "rotate-180 text-[#ce1f2c]" : ""
+                  }`}
               />
             </button>
 
@@ -235,11 +252,10 @@ function SearchResultsContent() {
                       handleSortChange(option.value);
                       setSortOpen(false);
                     }}
-                    className={`w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
-                      sort === option.value
+                    className={`w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium transition ${sort === option.value
                         ? "bg-red-50 text-[#ce1f2c]"
                         : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
-                    }`}
+                      }`}
                   >
                     {option.label}
                   </button>
@@ -251,10 +267,9 @@ function SearchResultsContent() {
 
         {/* Loading */}
         {loading ? (
-          <div className="flex min-h-[300px] items-center justify-center">
-            <ChaoticOrbit />
-          </div>
+          <SearchLoading />
         ) : foods.length === 0 ? (
+
           /* Empty State */
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-[#ce1f2c]">
@@ -340,6 +355,7 @@ function SearchResultsContent() {
 
                       <button
                         type="button"
+                        onClick={() => handleOpenModal(food)}
                         className="cursor-pointer rounded-xl bg-[#ce1f2c] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#b91c28] hover:shadow active:scale-95"
                       >
                         Add

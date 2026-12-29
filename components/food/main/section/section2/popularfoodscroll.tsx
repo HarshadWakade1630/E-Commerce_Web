@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import ChaoticOrbit from "@/components/common/loading";
+import ChaoticOrbit from "@/components/common/chaoticorbitloading";
 
 interface Food {
   id: number;

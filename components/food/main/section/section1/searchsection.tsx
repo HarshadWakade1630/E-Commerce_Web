@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import ChaoticOrbit from "@/components/common/loading";
+import SearchLoading from "@/components/common/searchloading";
 
 interface Food {
   id: number;
@@ -112,15 +112,7 @@ export default function SearchSection({ foods = [] }: SearchSectionProps) {
       id="food-main"
       className="relative mx-auto mt-0.5 sm:mt-1 md:mt-2 w-full max-w-[1920px] rounded-xl bg-white p-5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] sm:rounded-2xl sm:p-7 md:p-[40px]"
     >
-      {/* Global Loading Overlay with Custom ChaoticOrbit Loader */}
-      {isPending && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-xl bg-white/80 backdrop-blur-sm sm:rounded-2xl">
-          <ChaoticOrbit />
-          <p className="mt-2 text-sm font-semibold text-gray-700">
-            Searching for delicious food...
-          </p>
-        </div>
-      )}
+      {isPending && <SearchLoading />}
 
       <h1 className="mb-4 text-xl font-bold tracking-tight text-gray-900 sm:mb-5 sm:text-2xl md:text-[28px]">
         Discover the best food near you
@@ -172,9 +164,7 @@ export default function SearchSection({ foods = [] }: SearchSectionProps) {
             >
               {isPending ? (
                 <span className="flex items-center gap-2">
-                  <span className="scale-75">
-                    <ChaoticOrbit />
-                  </span>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white border-r-white" />
                   <span>Loading...</span>
                 </span>
               ) : (
