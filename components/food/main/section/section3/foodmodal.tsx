@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Heart } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,6 +28,8 @@ interface FoodModalProps {
 export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
   const [quantity, setQuantity] = useState(1);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -35,6 +37,7 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
   if (isOpen !== prevIsOpen) {
     setPrevIsOpen(isOpen);
     setQuantity(1);
+    setIsClosing(false);
   }
 
   const { data: wishlistItems = [] } = useQuery<FoodItem[]>({
@@ -81,6 +84,9 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
     return () => {
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+      }
     };
   }, [isOpen]);
 
@@ -96,6 +102,14 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
       return;
     }
     toggleWishlistMutation.mutate({ foodId: item.id, remove: isWishlisted });
+  };
+
+  const handleClose = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    closeTimerRef.current = setTimeout(() => {
+      onClose();
+    }, 260);
   };
 
   const totalPrice = (item.price * quantity).toFixed(2);
@@ -120,7 +134,11 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
   );
 
   return (
-    <div className="food-modal-backdrop fixed inset-0 z-[9999] flex flex-col bg-white">
+    <div
+      className={`food-modal-backdrop fixed inset-0 z-[9999] flex flex-col bg-white ${
+        isClosing ? 'is-closing' : ''
+      }`}
+    >
       <style jsx>{`
         @keyframes foodBackdropIn {
           from {
@@ -128,6 +146,15 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
           }
           to {
             opacity: 1;
+          }
+        }
+
+        @keyframes foodBackdropOut {
+          from {
+            opacity: 1;
+          }
+          to {
+            opacity: 0;
           }
         }
 
@@ -139,6 +166,17 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
           to {
             opacity: 1;
             transform: translateY(0);
+          }
+        }
+
+        @keyframes foodSheetOut {
+          from {
+            opacity: 1;
+            transform: translateY(0);
+          }
+          to {
+            opacity: 0;
+            transform: translateY(28px);
           }
         }
 
@@ -157,8 +195,17 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
           animation: foodBackdropIn 0.22s ease-out both;
         }
 
+        .food-modal-backdrop.is-closing {
+          animation: foodBackdropOut 0.26s ease-in both;
+          pointer-events: none;
+        }
+
         .food-modal-sheet {
           animation: foodSheetIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .food-modal-backdrop.is-closing .food-modal-sheet {
+          animation: foodSheetOut 0.26s cubic-bezier(0.4, 0, 1, 1) both;
         }
 
         .food-motion-item {
@@ -167,7 +214,9 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
 
         @media (prefers-reduced-motion: reduce) {
           .food-modal-backdrop,
+          .food-modal-backdrop.is-closing,
           .food-modal-sheet,
+          .food-modal-backdrop.is-closing .food-modal-sheet,
           .food-motion-item {
             animation: none !important;
           }
@@ -182,7 +231,7 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
         >
           <div className="flex items-center gap-2.5">
             <button
-              onClick={onClose}
+              onClick={handleClose}
               type="button"
               aria-label="Close modal"
               className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 transition hover:bg-gray-100 hover:text-black active:scale-95 cursor-pointer"
