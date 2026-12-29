@@ -147,7 +147,6 @@ export default function Profileform() {
               <Pencil className="h-3.5 w-3.5" />
               Edit Profile
             </Link>
-            <Logout />
           </div>
         </header>
 
