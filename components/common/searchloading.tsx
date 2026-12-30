@@ -8,11 +8,9 @@ export default function SearchLoading() {
         inset: 0,
         zIndex: 9999,
         display: "flex",
-        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: "#ffffff",
-        gap: "12px",
       }}
     >
       <style>{`
@@ -24,24 +22,34 @@ export default function SearchLoading() {
 
       <div
         style={{
-          width: "42px",
-          height: "42px",
-          borderRadius: "50%",
-          border: "4px solid #e5e5e5",
-          borderTopColor: "#000000",
-          borderRightColor: "#000000",
-          animation: "spinner-rotate 0.8s linear infinite",
-        }}
-      />
-      <p
-        style={{
-          fontSize: "14px",
-          fontWeight: 600,
-          color: "#374151",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "12px",
         }}
       >
-        Searching for delicious food...
-      </p>
+        <div
+          style={{
+            width: "42px",
+            height: "42px",
+            borderRadius: "50%",
+            border: "4px solid #e5e5e5",
+            borderTopColor: "#000000",
+            borderRightColor: "#000000",
+            animation: "spinner-rotate 0.8s linear infinite",
+          }}
+        />
+
+        <p
+          style={{
+            fontSize: "14px",
+            fontWeight: 600,
+            color: "#374151",
+          }}
+        >
+          Searching for delicious food...
+        </p>
+      </div>
     </div>
   );
 }

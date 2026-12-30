@@ -19,7 +19,7 @@ export default function StickyFoodNavbar() {
       <div className="flex h-full items-center justify-end pr-4 pl-12 sm:pr-6 sm:pl-16 lg:pr-8">
         <nav className="flex items-center gap-3 text-white sm:gap-5 lg:gap-6">
           <Link
-            href="/food/myorders"
+            href="/profile/orders"
             className="whitespace-nowrap text-xs font-medium transition-opacity hover:opacity-80 sm:text-sm"
           >
             My Orders

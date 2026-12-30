@@ -5,6 +5,7 @@ import axios from "axios";
 import api from "@/lib/axios";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 
 type LoginProps = {
   setActiveForm: React.Dispatch<React.SetStateAction<string>>;
@@ -12,6 +13,7 @@ type LoginProps = {
 
 export default function Login({ setActiveForm }: LoginProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [email, setEmail] = useState<string>("");
   const [password, setPass] = useState<string>("");
@@ -27,12 +29,11 @@ export default function Login({ setActiveForm }: LoginProps) {
         password,
       });
 
+      await queryClient.invalidateQueries({ queryKey: ["current-user"] });
       toast.success("Login Successful");
-      setTimeout(() => {
-        router.replace("/profile");
-      }, 1000);
-
-      window.location.reload();
+      setEmail("");
+      setPass("");
+      router.replace("/profile");
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (error.response?.data?.pending) {
@@ -46,8 +47,6 @@ export default function Login({ setActiveForm }: LoginProps) {
     } finally {
       setIsLoading(false);
     }
-    setEmail("");
-    setPass("");
   }
 
   function handleGoogleLogin() {

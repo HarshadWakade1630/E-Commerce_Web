@@ -72,6 +72,26 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
     },
   });
 
+  const addToCartMutation = useMutation({
+    mutationFn: async ({
+      foodId,
+      quantity,
+    }: {
+      foodId: number;
+      quantity: number;
+    }) => {
+      await api.post('/orders', { foodId, quantity });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      toast.success('Added to your orders');
+      handleClose();
+    },
+    onError: () => {
+      toast.error('Could not add to cart. Please try again.');
+    },
+  });
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -102,6 +122,14 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
       return;
     }
     toggleWishlistMutation.mutate({ foodId: item.id, remove: isWishlisted });
+  };
+
+  const handleAddToCart = () => {
+    if (!user) {
+      toast.error('Please log in to add items to your orders');
+      return;
+    }
+    addToCartMutation.mutate({ foodId: item.id, quantity });
   };
 
   const handleClose = () => {
@@ -367,9 +395,11 @@ export default function FoodModal({ item, isOpen, onClose }: FoodModalProps) {
               </button>
               <button
                 type="button"
-                className="w-full rounded-xl bg-red-600 px-5 py-3 text-xs font-semibold text-white transition hover:bg-red-700 active:scale-95 cursor-pointer sm:w-auto sm:text-sm"
+                onClick={handleAddToCart}
+                disabled={addToCartMutation.isPending}
+                className="w-full rounded-xl bg-red-600 px-5 py-3 text-xs font-semibold text-white transition hover:bg-red-700 active:scale-95 cursor-pointer disabled:opacity-60 sm:w-auto sm:text-sm"
               >
-                Add to Cart
+                {addToCartMutation.isPending ? 'Adding...' : 'Add to Cart'}
               </button>
             </div>
           </div>

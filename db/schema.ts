@@ -79,3 +79,24 @@ export const wishlists = pgTable(
     uniqueIndex("wishlists_user_food_unique").on(table.userId, table.foodId),
   ]
 );
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    foodId: integer("food_id")
+      .notNull()
+      .references(() => foodcards.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull().default(1),
+    totalPrice: integer("total_price").notNull(),
+    status: varchar("status", { length: 50 }).notNull().default("In Cart"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("orders_user_food_unique").on(table.userId, table.foodId),
+  ]
+);
