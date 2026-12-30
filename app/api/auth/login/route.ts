@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
@@ -9,56 +8,49 @@ import { loginSchema } from "@/lib/validations/auth";
 import { createAccessToken, createRefreshToken } from "@/lib/auth";
 import { hashToken } from "@/lib/hash";
 
-
 export async function POST(req: Request): Promise<Response> {
   try {
-
     const body = await req.json();
 
     const validateData = loginSchema.safeParse(body);
 
     if (!validateData.success) {
-      return NextResponse.json({
-        message: "invalid inputs",
-        errors: validateData.error.flatten(),
-      },
-        {
-          status: 400,
-        })
-    }
-
-    const { email, password, } = validateData.data;
-
-
-    //USER EXISTS
-    const user = await db.select().from(usersTable).where(
-      eq(
-        usersTable.email,
-        email
-      )
-    );
-
-    if (user.length === 0) {
-      
-    const pendingUser = await db.query.pendingUsers.findFirst({
-      where: eq(
-        pendingUsers.email,
-        email
-      )
-    });
-
-    if(pendingUser){
       return NextResponse.json(
         {
-          message:"Please verify your account",
-          pending:true,
-          email,
+          message: "invalid inputs",
+          errors: validateData.error.flatten(),
         },
         {
-          status:403,
+          status: 400,
         }
-      )
+      );
     }
+
+    const { email, password } = validateData.data;
+
+    // USER EXISTS
+    const user = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.email, email));
+
+    if (user.length === 0) {
+      const pendingUser = await db.query.pendingUsers.findFirst({
+        where: eq(pendingUsers.email, email),
+      });
+
+      if (pendingUser) {
+        return NextResponse.json(
+          {
+            message: "Please verify your account",
+            pending: true,
+            email,
+          },
+          {
+            status: 403,
+          }
+        );
+      }
 
       return NextResponse.json(
         {
@@ -80,8 +72,7 @@ export async function POST(req: Request): Promise<Response> {
     if (!isPasswordCorrect) {
       return NextResponse.json(
         {
-          message:
-            "Invalid credentials",
+          message: "Invalid credentials",
         },
         {
           status: 401,
@@ -93,14 +84,14 @@ export async function POST(req: Request): Promise<Response> {
     const refreshToken = await createRefreshToken(existingUser.id);
 
     const refreshTokenHash = hashToken(refreshToken);
-    const refreshExpriresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const refreshExpiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour idle limit
 
     await db.insert(refreshTokens).values({
       id: crypto.randomUUID(),
       userId: existingUser.id,
       tokenHash: refreshTokenHash,
-      expiresAt: refreshExpriresAt,
-    })
+      expiresAt: refreshExpiresAt,
+    });
 
     const response = NextResponse.json({
       message: "Login success",
@@ -110,20 +101,20 @@ export async function POST(req: Request): Promise<Response> {
       name: "accessToken",
       value: accessToken,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "development",
+      secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
-      maxAge: 60 * 15,
+      maxAge: 60 * 5, // 5 minutes
     });
 
     response.cookies.set({
       name: "refreshToken",
       value: refreshToken,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "development",
+      secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: 60 * 60, // 1 hour sliding
     });
 
     return response;
