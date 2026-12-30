@@ -85,9 +85,22 @@ export default function AddressesPage() {
       toast.success(editingId ? "Address updated" : "Address saved");
       resetForm();
     },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "Could not save address");
-    },
+    onError: (err: unknown) => {
+  const message =
+    typeof err === "object" &&
+    err !== null &&
+    "response" in err &&
+    typeof err.response === "object" &&
+    err.response !== null &&
+    "data" in err.response &&
+    typeof err.response.data === "object" &&
+    err.response.data !== null &&
+    "message" in err.response.data
+      ? String(err.response.data.message)
+      : "Could not save address";
+
+  toast.error(message);
+},
   });
 
   const setDefaultMutation = useMutation({
