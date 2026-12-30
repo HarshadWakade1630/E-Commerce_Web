@@ -71,6 +71,13 @@
       "when": 1798657448510,
       "tag": "0009_absent_hex",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798660218260,
+      "tag": "0010_watery_boom_boom",
+      "breakpoints": true
     }
   ]
 }

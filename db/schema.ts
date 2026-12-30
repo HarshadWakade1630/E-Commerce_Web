@@ -7,6 +7,7 @@ import {
   serial,
   integer,
   uniqueIndex,
+  doublePrecision,
 } from "drizzle-orm/pg-core";
 
 export const usersTable = pgTable("users", {
@@ -100,3 +101,23 @@ export const orders = pgTable(
     uniqueIndex("orders_user_food_unique").on(table.userId, table.foodId),
   ]
 );
+
+export const addresses = pgTable("addresses", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 })
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+  label: varchar("label", { length: 50 }).notNull().default("Home"),
+  fullName: varchar("full_name", { length: 255 }).notNull(),
+  phone: varchar("phone", { length: 30 }).notNull(),
+  street: text("street").notNull(),
+  city: varchar("city", { length: 120 }).notNull(),
+  state: varchar("state", { length: 120 }).notNull().default(""),
+  postalCode: varchar("postal_code", { length: 30 }).notNull().default(""),
+  country: varchar("country", { length: 120 }).notNull().default(""),
+  latitude: doublePrecision("latitude"),
+  longitude: doublePrecision("longitude"),
+  isDefault: boolean("is_default").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

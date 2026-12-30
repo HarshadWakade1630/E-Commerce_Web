@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
+    const timeout = setTimeout(() => controller.abort(), 5000);
 
     try {
       const response = await fetch(
@@ -35,6 +35,12 @@ export async function GET(request: Request) {
       const data = await response.json();
       const addr = data.address || {};
 
+      const streetParts = [
+        addr.house_number,
+        addr.road,
+        addr.neighbourhood || addr.suburb,
+      ].filter(Boolean);
+
       const city =
         addr.city ||
         addr.town ||
@@ -45,9 +51,17 @@ export async function GET(request: Request) {
         "Nearby location";
 
       const state = addr.state || "";
+      const postalCode = addr.postcode || "";
+      const country = addr.country || "";
 
       return NextResponse.json({
         location: state ? `${city}, ${state}` : city,
+        street: streetParts.join(", ") || "",
+        city,
+        state,
+        postalCode,
+        country,
+        formattedAddress: data.display_name || "",
         latitude: Number(lat),
         longitude: Number(lon),
       });
